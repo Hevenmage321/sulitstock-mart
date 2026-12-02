@@ -1,11 +1,12 @@
-import { orderStore, selectionSignature, serializeOrderWrite } from './order-store.js';
+import { checkoutSchedules } from './checkout-schedules.js';
+import { orderStore, selectionSignature, serializeOrderWrite } from './order-service.js?phase=18.2.1';
 import { fillLocationSelect } from './locations.js';
 import { fulfillmentKey, readFulfillmentChoices, saveFulfillmentChoice } from './delivery.js';
 import { fulfillmentMessage, renderFulfillmentOptions } from './fulfillment-ui.js';
 import { productsById } from './catalog-records.js';
 import { cartStorageKey, cartStore } from './cart-store.js';
 import { buildCheckout, paymentMethods } from './checkout.js';
-import { formatPrice, formatQuantity, initializeMarketplace, offerUrl, showProductImage, supplierLink, updateCartCount } from './marketplace-ui.js';
+import { formatPrice, formatQuantity, initializeMarketplace, offerUrl, showProductImage, supplierLink, updateCartCount } from './marketplace-ui.js?v=21';
 
 const byId = id => document.getElementById(id);
 const form = byId('checkout-form');
@@ -24,6 +25,10 @@ const getBuyer = initializeMarketplace(() => {
   fields.city.value = getBuyer().id;
   if (snapshot) recalculate(true);
 });
+const plans = checkoutSchedules(byId('purchase-schedule'), () => ({
+  destinationId: getBuyer().id,
+  methods: new Map(model.groups.map(group => [group.supplier.id, group.fulfillment?.method])),
+}));
 fillLocationSelect(fields.city);
 fields.city.value = getBuyer().id;
 
@@ -113,6 +118,7 @@ function recalculate(rebuildOptions = false) {
   model = buildCheckout(snapshot.items, getBuyer(), choices);
   for (const group of model.groups) updateFulfillment(group, rebuildOptions);
   updateSummary();
+  plans.update(model.groups);
 }
 
 function render(next, changed = false) {
@@ -129,6 +135,7 @@ function render(next, changed = false) {
     updateFulfillment(group, true);
   }
   updateSummary();
+  plans.update(model.groups);
 
   if (!snapshot.persistent) setStatus('Browser storage is unavailable. Return to the cart to review your selection.');
   else if (cartError === 'invalid-quantity') setStatus('A selected offer no longer meets its stock or quantity rules. Return to the cart to correct or deselect it.');
@@ -194,7 +201,8 @@ form.addEventListener('submit', async event => {
     const { select } = groupViews.get(group.supplier.id);
     select.setCustomValidity(group.fulfillment?.fee != null ? '' : 'Choose a quoted delivery option or pickup before continuing.');
   }
-  if (!form.reportValidity()) return;
+  const plan = plans.read();
+  if (plan.issue || !form.reportValidity()) return;
   const payment = new FormData(form).get('payment');
   if (!paymentMethods.includes(payment) || model.payable === null) {
     setStatus('Choose a simulated payment method and a fulfillment method for each supplier.');
@@ -207,7 +215,7 @@ form.addEventListener('submit', async event => {
   const request = {
     requestId, buyer: { ...buyer, invoice: buyer.invoice === 'on' }, payment,
     selection: selectionSignature(latest.items), destinationId: getBuyer().id,
-    methods: new Map(choices), expectedPayable: model.payable,
+    methods: new Map(choices), expectedPayable: model.payable, schedules: plan.schedules,
   };
   const result = await serializeOrderWrite(() => orderStore.place(request));
   if (result.order) {
@@ -218,6 +226,7 @@ form.addEventListener('submit', async event => {
   render(cartStore.read(), true);
   const errors = {
     storage: 'The order could not be saved. Check browser storage and try again. Your inventory and cart were not changed by this attempt.',
+    'order-processing': 'The order could not be prepared. Your saved cart and inventory are intact. See the browser console for details.',
     'selection-changed': 'Your cart changed before submission. Review the selected offers and try again.',
     'estimate-changed': 'The order estimate changed. Review the updated totals and try again.',
     fulfillment: 'The selected fulfillment is no longer available. Review the supplier options.',
@@ -225,7 +234,7 @@ form.addEventListener('submit', async event => {
     empty: 'Select offers in the cart before placing an order.',
     'invalid-quantity': 'Stock or quantity limits changed. Review your cart before trying again.',
   };
-  setStatus(errors[result.error] ?? 'The order could not be placed. Review checkout and try again.');
+  setStatus(result.message ?? errors[result.error] ?? 'The order could not be placed. Review checkout and try again.');
   status.focus();
 });
 

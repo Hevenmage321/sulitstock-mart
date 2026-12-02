@@ -1,6 +1,6 @@
 import { productsById, suppliersById } from './catalog-records.js';
 import { paymentMethods } from './checkout.js';
-import { paymentLabels } from './order-store.js';
+import { paymentLabels } from './order-service.js';
 import { getFulfillmentOptions, pickFulfillment, shipmentDetails } from './delivery.js';
 import { getOffersBySupplier, getReachablePricingTiers, getApplicableWholesalePrice, calculateOrderSubtotal, calculateBulkSavings, validateQuantity } from './procurement.js';
 import { formatPrice, formatQuantity, quantityError, wholesaleRange } from './marketplace-ui.js';

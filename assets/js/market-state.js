@@ -1,22 +1,13 @@
-export const marketStorageKey = 'sulitstock-cart';
-
-export function readMarketRecord(storage) {
-  const raw = storage.getItem(marketStorageKey);
-  if (raw === null) return { version: 1, items: [], orders: [] };
-  let record;
-  try { record = JSON.parse(raw); } catch { return null; }
-  if (record?.version !== 1 || !Array.isArray(record.items)) return null;
-  if (record.orders !== undefined && !Array.isArray(record.orders)) return null;
-  return { version: 1, items: record.items, orders: record.orders ?? [] };
-}
+import { readMarketRecord } from './market-record.js';
+export { marketStorageKey, readMarketRecord } from './market-record.js';
 
 export function inventoryFromOrders(orders) {
   const quantities = new Map();
   for (const order of orders) {
-    for (const group of order?.suppliers ?? []) {
-      if (group.status === 'cancelled') continue;
-      for (const line of group.lines ?? []) {
-        if (!Number.isFinite(line.quantity) || line.quantity <= 0) continue;
+    for (const group of Array.isArray(order?.suppliers) ? order.suppliers : []) {
+      if (group?.status === 'cancelled' || !Array.isArray(group?.lines)) continue;
+      for (const line of group.lines) {
+        if (!Number.isFinite(line?.quantity) || line.quantity <= 0) continue;
         quantities.set(line.offerId, Number(((quantities.get(line.offerId) ?? 0) + line.quantity).toFixed(3)));
       }
     }
@@ -44,7 +35,8 @@ export async function withMarketWrite(action) {
   try {
     const locks = globalThis.navigator?.locks;
     return locks ? await locks.request('sulitstock-market-write', action) : action();
-  } catch {
+  } catch (error) {
+    globalThis.console?.error('[SulitStock] Could not complete the serialized market write', error);
     return { error: 'storage' };
   }
 }

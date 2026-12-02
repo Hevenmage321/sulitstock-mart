@@ -2,7 +2,7 @@ import { applyInventory, readInventory } from './market-state.js';
 import { categories } from './data.js';
 import { categoriesById, offersById, suppliersById } from './catalog-records.js';
 import { featuredSupplierIds, shelves } from './homepage-data.js';
-import { categoryLink, initializeMarketplace, renderOffer, setMerchantLogo, setSupplierContact, supplierLink, updateDistances } from './marketplace-ui.js';
+import { categoryLink, initializeMarketplace, renderOffer, setMerchantLogo, setSupplierContact, supplierLink, updateDistances } from './marketplace-ui.js?v=21';
 
 const categoryList = document.querySelector('#category-list');
 

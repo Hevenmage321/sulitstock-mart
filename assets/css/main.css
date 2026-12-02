@@ -198,3 +198,45 @@ dialog p { margin-block: .55rem 1rem; }
   height: 2.1rem;
   background: center / contain no-repeat url("../images/products/unavailable.svg");
 }
+
+.recipe-return { padding-top: .65rem; }
+
+/* Phase 21 navigation and homepage integration. */
+.nav-links > a[aria-current], .site-footer nav > a[aria-current], .masthead .cart[aria-current] {
+  color: var(--forest);
+  text-decoration: underline;
+  text-underline-offset: .3em;
+  text-decoration-thickness: 2px;
+}
+.innovation-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.innovation-card {
+  display: grid; grid-template-rows: auto auto 1fr auto; align-content: start; gap: .35rem;
+  min-width: 0; padding: 1rem; border: 1px solid var(--border);
+  border-radius: var(--radius-card); background: var(--surface);
+}
+.innovation-card:hover { border-color: var(--forest); }
+.innovation-card svg {
+  box-sizing: content-box; width: 1.4rem; height: 1.4rem; padding: .45rem; margin-bottom: .15rem;
+  border-radius: var(--radius-button); background: var(--success-bg); color: var(--forest);
+}
+.innovation-card h3, .innovation-card p, .how-demo { margin: 0; }
+.innovation-card p, .how-demo { color: var(--muted); font-size: .88rem; }
+.innovation-card span { margin-top: .25rem; color: var(--forest); font-weight: 700; font-size: .875rem; }
+.how .steps a { color: var(--forest); text-decoration: underline; text-underline-offset: .15em; }
+.how-demo { padding-top: .75rem; border-top: 1px solid var(--border); }
+@media (max-width: 43rem) {
+  .innovation-grid { grid-template-columns: minmax(0, 1fr); }
+  .innovation-card { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto; gap: .25rem .7rem; }
+  .innovation-card svg { grid-row: span 3; }
+}
+/* Keep shared feedback and controls readable when a supplier name or message wraps. */
+:where(.cart-warning, .cart-item-error, .recipe-issue, .fulfillment-feedback, .empty-cart, [role="status"]) {
+  overflow-wrap: anywhere;
+}
+:where(.cart-page, .catalog-page, .supplier-page, .product-page) :where(select, input:not([type="checkbox"], [type="radio"])) {
+  min-width: 0;
+}
+@media (max-width: 43rem) {
+  .footer-inner { gap: .7rem; padding-block: 1rem; }
+  .site-footer nav { gap: 0 1rem; }
+}

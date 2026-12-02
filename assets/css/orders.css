@@ -33,3 +33,5 @@
 #order-notice .button { margin-left: var(--space-2); }
 
 .order-merchant { display: inline-flex; align-items: center; gap: .45rem; min-width: 0; }
+.order-fallback .order-tab { display: inline-flex; align-items: center; text-decoration: none; }
+#orders-startup-status { margin-bottom: var(--space-3); }

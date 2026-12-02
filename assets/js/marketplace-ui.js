@@ -1,3 +1,4 @@
+import { recipeShoppingLink } from './recipe-shopping.js?v=20.2';
 import { resolvePhoto } from './product-photos.js';
 import { addMessagesLink, initializeChatWidget } from './messaging-ui.js';
 import { initializeDemoReset } from './demo-reset.js';
@@ -14,7 +15,7 @@ const decimalPrice = new Intl.NumberFormat('en-PH', { minimumFractionDigits: 2, 
 
 export function categoryLink(category) {
   const link = document.createElement('a');
-  link.href = `products.html?category=${encodeURIComponent(category.id)}`;
+  link.href = `products.html?${withRecipeContext(new URLSearchParams({ category: category.id }))}`;
   link.textContent = category.label;
   return link;
 }
@@ -44,7 +45,7 @@ export function setMerchantLogo(image, supplierId) {
 }
 
 export function supplierUrl(id) {
-  return `supplier.html?id=${encodeURIComponent(id)}`;
+  return `supplier.html?${withRecipeContext(new URLSearchParams({ id }))}`;
 }
 
 export function supplierLink(id, name = suppliersById.get(id)?.name) {
@@ -62,8 +63,14 @@ export function setSupplierContact(button, supplier, offerId) {
   button.setAttribute('aria-label', `${button.textContent.trim()}: ${supplier.name}`);
 }
 
+function withRecipeContext(params) {
+  const recipeItem = new URLSearchParams(globalThis.location?.search).get('recipeItem');
+  if (recipeItem) params.set('recipeItem', recipeItem);
+  return params;
+}
+
 export function offerUrl(id) {
-  return `product.html?offer=${encodeURIComponent(id)}`;
+  return `product.html?${withRecipeContext(new URLSearchParams({ offer: id }))}`;
 }
 
 export function formatQuantity(quantity, unit) {
@@ -218,10 +225,45 @@ async function handleAddToCart(trigger, announce) {
   announce(`Added ${formatQuantity(quantity, product.unit)} of ${product.name} from ${supplier.name} to your cart.${persistenceNote}`, false, trigger);
 }
 
+function initializeNavigation(navigation) {
+  const links = navigation.querySelector('.nav-links');
+  const footer = document.querySelector('.site-footer nav');
+  const page = location.pathname.split('/').pop() || 'index.html';
+  for (const [href, label, related] of [
+    ['products.html', 'Marketplace', ['product.html']],
+    ['suppliers.html', 'Suppliers', ['supplier.html']],
+    ['recipe.html', 'Recipe Costing Studio', []],
+    ['orders.html', 'My Orders', ['order.html', 'order-confirmation.html']],
+    ['cart.html', 'Shopping Cart', ['checkout.html']],
+  ]) {
+    for (const nav of [links, footer]) {
+      const link = nav.querySelector(`a[href="${href}"]`);
+      if (!link && nav === links && href === 'cart.html') continue;
+      const item = link ?? nav.appendChild(document.createElement('a'));
+      item.href = href;
+      item.textContent = label;
+      if (page === href) item.setAttribute('aria-current', 'page');
+      else if (related.includes(page)) item.setAttribute('aria-current', 'location');
+      else item.removeAttribute('aria-current');
+    }
+  }
+  const cart = document.querySelector('.masthead .cart');
+  if (page === 'cart.html' || page === 'checkout.html') cart.setAttribute('aria-current', page === 'cart.html' ? 'page' : 'location');
+  const context = withRecipeContext(new URLSearchParams()).toString();
+  if (context) {
+    for (const page of ['products.html', 'suppliers.html']) {
+      const link = links.querySelector(`a[href="${page}"]`);
+      if (link) link.href = `${page}?${context}`;
+    }
+  }
+}
+
 export function initializeMarketplace(onLocationChange, onInventoryChange = () => {}) {
   const categoryMenu = document.querySelector('#category-menu');
   const navigation = document.querySelector('#navigation');
   const menuToggle = document.querySelector('#menu-toggle');
+  initializeNavigation(navigation);
+  recipeShoppingLink();
   const locationSelect = document.querySelector('#buyer-location');
   document.querySelector('#category-menu-items').append(...categories.map(categoryLink));
   const announceCart = createCartNotice();

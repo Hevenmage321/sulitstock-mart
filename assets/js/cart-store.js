@@ -1,4 +1,5 @@
-import { applyInventory, inventoryFromOrders, marketStorageKey, readInventory, readMarketRecord } from './market-state.js';
+import { applyInventory, inventoryFromOrders, readInventory } from './market-state.js';
+import { marketStorageKey, readMarketRecord } from './market-record.js';
 import { offersById } from './catalog-records.js';
 import {
   calculateBulkSavings, calculateOrderSubtotal, getApplicableWholesalePrice,
@@ -80,10 +81,12 @@ export function createCartStore(getStorage) {
     if (persistent) {
       try {
         const storage = getStorage();
+        const record = readMarketRecord(storage);
         memory = {
           ...readSavedCart(storage.getItem(cartStorageKey)),
-          inventory: inventoryFromOrders(readMarketRecord(storage)?.orders ?? []),
+          inventory: inventoryFromOrders(record?.orders ?? []),
         };
+        if (!record) persistent = false;
       }
       catch { persistent = false; }
     }
@@ -95,8 +98,9 @@ export function createCartStore(getStorage) {
     if (persistent) {
       try {
         const storage = getStorage();
-        const orders = readMarketRecord(storage)?.orders ?? [];
-        storage.setItem(cartStorageKey, JSON.stringify({ version, items, orders }));
+        const record = readMarketRecord(storage);
+        if (record) storage.setItem(cartStorageKey, JSON.stringify({ ...record, version, items }));
+        else persistent = false;
       }
       catch { persistent = false; }
     }

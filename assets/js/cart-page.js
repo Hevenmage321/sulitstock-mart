@@ -8,7 +8,7 @@ import { calculateSupplierDistance, offsetQuantity } from './procurement.js';
 import {
   describeStock, formatPrice, formatQuantity, initializeMarketplace, offerUrl,
   quantityError, showProductImage, supplierLink, updateCartCount,
-} from './marketplace-ui.js';
+} from './marketplace-ui.js?v=21';
 
 const byId = id => document.getElementById(id);
 const layout = byId('cart-layout');

@@ -1,3 +1,4 @@
+import { ingredientMeasure } from './ingredient-measures.js';
 import { offerPhoto, productPhoto } from './product-photos.js';
 import { commercialOffers } from './commercial-data.js';
 import { getOfferShipping, getProductShippingWeight } from './shipping-weights.js';
@@ -8,7 +9,7 @@ export { buyerLocations } from './locations.js';
 export const categories = [
   { id: 'meat', label: 'Meat and Poultry', section: 'meat', subcategories: [{ id: 'chicken', label: 'Chicken' }, { id: 'pork', label: 'Pork' }, { id: 'beef', label: 'Beef' }] },
   { id: 'seafood', label: 'Seafood', section: 'products', subcategories: [{ id: 'crustaceans', label: 'Crustaceans' }, { id: 'finfish', label: 'Finfish' }, { id: 'cephalopods', label: 'Squid and related seafood' }] },
-  { id: 'vegetables', label: 'Vegetables', section: 'produce', subcategories: [{ id: 'roots', label: 'Roots' }, { id: 'fruiting', label: 'Fruiting vegetables' }, { id: 'leafy', label: 'Leafy' }, { id: 'alliums', label: 'Onions and garlic' }] },
+  { id: 'vegetables', label: 'Vegetables', section: 'produce', subcategories: [{ id: 'roots', label: 'Roots' }, { id: 'fruiting', label: 'Fruiting vegetables' }, { id: 'leafy', label: 'Leafy' }, { id: 'fresh-herbs', label: 'Fresh herbs' }, { id: 'alliums', label: 'Onions and garlic' }] },
   { id: 'fruits', label: 'Fruits', section: 'produce', subcategories: [{ id: 'tropical', label: 'Tropical' }, { id: 'citrus', label: 'Citrus' }] },
   { id: 'rice', label: 'Rice and Grains', section: 'grains', subcategories: [{ id: 'long-grain', label: 'Long grain' }, { id: 'sticky-rice', label: 'Sticky rice' }, { id: 'other-grains', label: 'Other grains' }] },
   { id: 'oils', label: 'Cooking Oils', section: 'pantry', subcategories: [{ id: 'neutral-oils', label: 'Neutral oils' }, { id: 'specialty-oils', label: 'Specialty oils' }] },
@@ -81,6 +82,7 @@ const storageRequirements = {
 function product(id, name, categoryId, subcategoryId, description, unit, packaging, storage) {
   return {
     id, name, categoryId, subcategoryId, description, unit, packaging,
+    ingredientMeasure: ingredientMeasure(id, unit),
     shipping: { grossKgPerUnit: getProductShippingWeight(id), package: packaging },
     storage: storageRequirements[storage],
     transport: storage === 'frozen' ? 'frozen'
@@ -150,6 +152,11 @@ export const products = [
   product("paper-hot-cups", "Paper Hot Cups", "packaging", "cups", "Single-wall paper cups for takeaway hot drinks.", "pack", "50 cups × 12 fl oz capacity", "dry"),
   product("wooden-cutlery", "Wooden Cutlery Set", "packaging", "cutlery", "Wooden spoon and fork sets for packed meals.", "box", "100 sets per box", "dry"),
   product("bagasse-container", "Bagasse Takeout Container", "packaging", "takeout", "Molded sugarcane-fiber clamshell for takeaway meals.", "pack", "50 clamshells × 750 mL capacity", "dry"),
+  product("ground-chicken", "Ground Chicken", "meat", "chicken", "Chilled medium-grind chicken for stir-fries, patties, and dumplings.", "kg", "1 kg sealed pack", "chilled"),
+  product("holy-basil", "Thai Holy Basil (Kra Pao)", "vegetables", "fresh-herbs", "Fresh green holy basil leaves (Ocimum tenuiflorum) for fragrant stir-fries.", "g", "100 g bags, priced per gram", "chilled"),
+  product("bird-eye-chili", "Red Bird’s Eye Chili", "vegetables", "fruiting", "Small ripe red chilies for spicy stir-fries and sauces.", "kg", "1 kg vented bag", "chilled"),
+  product("light-soy-sauce", "Light Soy Sauce", "sauces", "soy-sauces", "Chinese-style light soy sauce for seasoning and stir-fries.", "L", "Two 500 mL bottles per liter", "dry"),
+  product("dark-soy-sauce", "Dark Soy Sauce", "sauces", "soy-sauces", "Chinese-style dark soy sauce for color and depth in braises and stir-fries.", "L", "Two 500 mL bottles per liter", "dry"),
 ];
 
 const stockedProducts = new Map(products.map(product => [product.id, product]));

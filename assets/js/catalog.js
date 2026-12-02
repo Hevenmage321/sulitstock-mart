@@ -23,6 +23,11 @@ const aliases = {
   'cane-vinegar': 'suka',
   'fish-sauce': 'patis',
   'glutinous-rice': 'malagkit sticky rice',
+  'ground-chicken': 'giniling minced poultry',
+  'holy-basil': 'krapao kaphrao kaprao tulsi',
+  'bird-eye-chili': 'birds eye chili siling labuyo thai red chilli',
+  'light-soy-sauce': 'light toyo',
+  'dark-soy-sauce': 'dark toyo',
   'ground-pork': 'giniling minced pork',
   'ground-beef': 'giniling minced beef',
   'chicken-eggs': 'itlog',
@@ -107,6 +112,7 @@ export function readCatalogState(params) {
     stock: ['available', 'low-stock', 'insufficient-stock', 'out-of-stock'].includes(params.get('stock')) ? params.get('stock') : '',
     bulk: params.get('bulk') === '1' ? '1' : '',
     sort: sortOptions.includes(sort) && (unit || !unitSorts.includes(sort)) ? sort : '',
+    ...(params.get('recipeItem') && { recipeItem: params.get('recipeItem').slice(0, 80) }),
     page: Number.isSafeInteger(page) && page > 0 ? page : 1,
   };
 }

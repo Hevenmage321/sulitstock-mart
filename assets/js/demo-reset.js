@@ -1,9 +1,11 @@
+import { recipeKey } from './recipe-draft.js';
+import { recipeLibraryKey } from './recipe-library.js';
 import { messagingKey } from './messaging-store.js';
 import { fulfillmentKey } from './delivery.js';
 import { buyerLocationKey } from './locations.js';
 import { marketStorageKey, withMarketWrite } from './market-state.js';
 
-export const demoStorageKeys = [marketStorageKey, buyerLocationKey, fulfillmentKey, messagingKey];
+export const demoStorageKeys = [marketStorageKey, buyerLocationKey, fulfillmentKey, messagingKey, recipeKey, recipeLibraryKey];
 
 export function resetDemoStorage(getStorage) {
   const storage = getStorage();
@@ -31,7 +33,7 @@ export function initializeDemoReset() {
   dialog.setAttribute('aria-describedby', 'reset-demo-description');
   dialog.innerHTML = `
     <h2 id="reset-demo-title">Reset SulitStock Mart?</h2>
-    <p id="reset-demo-description">This clears this browser’s demo orders, cart, messages, quotation requests, and saved preferences, and restores the original supplier inventory.</p>
+    <p id="reset-demo-description">This clears this browser’s demo orders, recurring schedules, cart, recipe draft, saved recipes, messages, quotation requests, and saved preferences, and restores the original supplier inventory.</p>
     <form method="dialog" class="reset-demo-actions">
       <button class="button" value="back" autofocus>Keep Demo Data</button>
       <button class="button primary" value="reset">Reset Demo</button>

@@ -1,5 +1,7 @@
 // Gross kilograms per billed unit. These are demo estimates, including packaging.
 const grossKg = {
+  'ground-chicken': 1.035, 'holy-basil': .0011, 'bird-eye-chili': 1.035,
+  'light-soy-sauce': 1.35, 'dark-soy-sauce': 1.39,
   'chicken-breast': 1.035, 'chicken-thigh': 1.035, 'whole-chicken': 1.03,
   'pork-belly': 1.035, 'ground-pork': 1.035, 'beef-chuck': 1.035, 'ground-beef': 1.035,
   prawns: 1.16, bangus: 1.14, tilapia: 1.14, squid: 1.16, 'tuna-loin': 1.055,

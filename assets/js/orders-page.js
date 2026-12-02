@@ -1,9 +1,11 @@
+import { calendarState, renderDeliveryCalendar } from './calendar-ui.js';
+import { renderRecurring } from './recurring-orders-ui.js?phase=18.1';
 import { offersById, productsById, suppliersById } from './catalog-records.js';
 import { resolvePhoto } from './product-photos.js';
 import { cartStore } from './cart-store.js';
 import { marketStorageKey } from './market-state.js';
-import { canCancel, nextSupplierStatus, orderStore, orderTab, reorderLines, paymentLabels, serializeOrderWrite, statusLabels, statusPath } from './order-store.js';
-import { formatPrice, formatQuantity, initializeMarketplace, offerUrl, setMerchantLogo, showProductImage, supplierLink, updateCartCount } from './marketplace-ui.js';
+import { canCancel, nextSupplierStatus, orderStore, orderTab, reorderLines, paymentLabels, serializeOrderWrite, statusLabels, statusPath } from './order-service.js';
+import { formatPrice, formatQuantity, initializeMarketplace, offerUrl, setMerchantLogo, showProductImage, supplierLink, updateCartCount } from './marketplace-ui.js?v=21';
 
 const byId = id => document.getElementById(id);
 const content = byId('order-content');
@@ -18,8 +20,25 @@ const tabs = [
   ['active', 'Active Orders', 'No active orders'],
   ['completed', 'Completed', 'No completed orders'],
   ['cancelled', 'Cancelled', 'No cancelled orders'],
+  ['recurring', 'Recurring Orders', 'No recurring purchases'],
+  ['calendar', 'Delivery Calendar'],
 ];
-let activeTab = 'active';
+const hashTab = location.hash.split('?')[0];
+const calendar = calendarState(location.hash);
+function tabFromHash(hash) {
+  const id = hash.split('?')[0].slice(1);
+  return tabs.some(([tab]) => tab === id) ? id : 'active';
+}
+let activeTab = tabFromHash(hashTab);
+
+function saveCalendar() {
+  const { date, view, kind, supplier, method } = calendar;
+  const params = new URLSearchParams({ date, view });
+  if (kind !== 'all') params.set('kind', kind);
+  if (supplier) params.set('supplier', supplier);
+  if (method) params.set('method', method);
+  history.replaceState(null, '', `#calendar?${params}`);
+}
 let returnFocus;
 let busy = false;
 
@@ -106,6 +125,8 @@ function displaySupplier(group, order, track = false) {
   supplierName.append(supplierLink(group.supplierId, group.name));
   heading.append(supplierName, node('span', statusLabels[group.status], 'order-badge'));
   section.append(heading, node('p', `${group.id} · ${group.methodLabel}`, 'cart-muted'));
+  if (group.plannedDate) section.append(node('p', `Planned fulfillment: ${group.plannedDate} (Philippine time)`, 'cart-muted'));
+  else if (group.estimatedDate) section.append(node('p', `Estimated fulfillment: ${group.estimatedDate} (Philippine time)`, 'cart-muted'));
   section.append(node('p', group.method === 'Pickup'
     ? `Pickup at ${group.location} · Lead time ${group.leadTimeHours.join('–')} hours`
     : `Deliver to ${order.destination} · Estimated lead time ${group.leadTimeHours.join('–')} hours`, 'cart-muted'));
@@ -137,9 +158,10 @@ function orderSummary(order) {
   return panel;
 }
 
-function renderHistory(orders) {
+function renderHistory(orders, schedules) {
   byId('order-subtitle').textContent = 'Simulated orders saved in this browser.';
   const tabList = node('div', '', 'order-tabs');
+  if (activeTab === 'calendar') tabList.classList.add('delivery-order-tabs');
   tabList.setAttribute('role', 'tablist');
   tabList.setAttribute('aria-label', 'Order status');
   const panel = node('section');
@@ -147,9 +169,9 @@ function renderHistory(orders) {
   panel.tabIndex = 0;
   panel.setAttribute('role', 'tabpanel');
   panel.setAttribute('aria-labelledby', `order-tab-${activeTab}`);
-  const grouped = Object.fromEntries(tabs.map(([id]) => [id, orders.filter(order => orderTab(order) === id)]));
+  const grouped = Object.fromEntries(tabs.map(([id]) => [id, id === 'calendar' ? [] : id === 'recurring' ? schedules : orders.filter(order => orderTab(order) === id)]));
   for (const [id, label] of tabs) {
-    const tab = node('button', `${label} (${grouped[id].length})`, 'order-tab');
+    const tab = node('button', id === 'calendar' ? label : `${label} (${grouped[id].length})`, 'order-tab');
     tab.type = 'button';
     tab.id = `order-tab-${id}`;
     tab.dataset.tab = id;
@@ -160,6 +182,17 @@ function renderHistory(orders) {
     tabList.append(tab);
   }
   content.append(tabList, panel);
+  if (activeTab === 'calendar') {
+    renderDeliveryCalendar(panel, { orders, schedules }, calendar, saveCalendar);
+    return;
+  }
+  if (activeTab === 'recurring') {
+    renderRecurring(panel, schedules, (message, id) => {
+      render(message);
+      content.querySelector(`[data-schedule-title="${CSS.escape(id)}"]`)?.focus();
+    });
+    return;
+  }
   const current = grouped[activeTab];
   if (!current.length) {
     const empty = node('section', '', 'cart-panel empty-cart');
@@ -204,22 +237,28 @@ function renderOrder(order) {
   grid.append(suppliers, orderSummary(order));
   const actions = node('div', '', 'order-actions order-tools');
   actions.append(actionLink('View My Orders', 'orders.html', true), actionLink('Continue Shopping', 'products.html'));
+  if (order.recurringScheduleIds?.length || order.recurringOccurrenceId) {
+    actions.append(actionLink('Recurring Orders', 'orders.html#recurring'));
+  }
   if (!confirmation && canCancel(order)) actions.append(actionButton('Cancel Order', 'cancel'));
   content.append(grid, actions);
 }
 
 function render(message = '') {
-  const { orders, error } = orderStore.read();
-  notice.textContent = error ? 'Browser storage is unavailable or the demo order history could not be read.' : message;
+  const { orders, schedules = [], error } = orderStore.read();
+  notice.textContent = error === 'partial-storage' ? 'Some saved records could not be displayed. Your browser’s saved data was retained.'
+    : error ? 'Browser storage is unavailable or the demo order history could not be read.' : message;
   notice.hidden = !notice.textContent;
   content.replaceChildren();
-  if (view === 'list') renderHistory(orders);
+  if (view === 'list') renderHistory(orders, schedules);
   else renderOrder(orders.find(order => order.id === reference));
   updateCartCount();
 }
 
 function selectTab(id) {
   activeTab = id;
+  if (id === 'calendar') saveCalendar();
+  else history.replaceState(null, '', id === 'recurring' ? '#recurring' : location.pathname + location.search);
   render();
   byId(`order-tab-${id}`).focus();
 }
@@ -235,6 +274,15 @@ content.addEventListener('keydown', event => {
 });
 
 content.addEventListener('click', async event => {
+  const scheduleLink = event.target.closest('[data-calendar-schedule]');
+  if (scheduleLink && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    history.pushState(null, '', scheduleLink.href);
+    activeTab = 'recurring';
+    render();
+    focusSchedule();
+    return;
+  }
   const tab = event.target.closest('[data-tab]');
   if (tab) {
     selectTab(tab.dataset.tab);
@@ -294,5 +342,17 @@ window.addEventListener('storage', event => {
 window.addEventListener('pageshow', event => {
   if (event.persisted) render();
 });
+
+function focusSchedule() {
+  const id = new URLSearchParams(location.hash.split('?')[1]).get('schedule');
+  if (id) content.querySelector(`[data-schedule-title="${CSS.escape(id)}"]`)?.focus();
+}
+if (view === 'list') window.addEventListener('hashchange', () => {
+  activeTab = tabFromHash(location.hash);
+  if (activeTab === 'calendar') Object.assign(calendar, calendarState(location.hash));
+  render();
+  if (activeTab === 'recurring') focusSchedule();
+});
 render();
+if (activeTab === 'recurring') focusSchedule();
 if (location.hash === '#order-tracking') byId('order-tracking')?.scrollIntoView();

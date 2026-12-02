@@ -1,7 +1,7 @@
 import { categories, suppliers } from './data.js';
 import { categoriesById, suppliersById } from './catalog-records.js';
 import { catalogUrl, findCatalogOffers, locations, minimumBulkDiscount, readCatalogState, unitLabels, units, unitSorts } from './catalog.js';
-import { initializeMarketplace, inventoryLabels, renderOffer, updateDistances } from './marketplace-ui.js';
+import { initializeMarketplace, inventoryLabels, renderOffer, updateDistances } from './marketplace-ui.js?v=21';
 
 const filterForm = document.querySelector('#filter-form');
 const searchForm = document.querySelector('#marketplace-search');
@@ -164,6 +164,7 @@ function resetFilterTimer() {
 
 function navigate(next, { focusResults = false, keepForm = false } = {}) {
   resetFilterTimer();
+  if (state.recipeItem) next = { ...next, recipeItem: state.recipeItem };
   state = readCatalogState(new URL(catalogUrl(next), window.location.href).searchParams);
   const url = catalogUrl(state);
   if (new URL(url, window.location.href).href !== window.location.href) history.pushState(null, '', url);
@@ -276,3 +277,5 @@ window.addEventListener('pageshow', event => {
 state = currentState();
 synchronizeForm();
 render();
+
+

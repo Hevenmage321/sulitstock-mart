@@ -11,11 +11,13 @@ const photographedProducts = new Set([
   'mixed-vegetables', 'lumpia-wrappers', 'macaroni', 'flour', 'rice-vermicelli',
   'white-sugar', 'cornstarch', 'barako-coffee', 'black-tea', 'bottled-water',
   'calamansi-concentrate', 'kraft-lunch-box', 'paper-hot-cups', 'wooden-cutlery', 'bagasse-container',
+  'ground-chicken', 'holy-basil', 'bird-eye-chili', 'light-soy-sauce', 'dark-soy-sauce',
 ]);
 
 // Only offers with independently photographed packaging or handling are listed here.
 const photographedOffers = new Set([
   'pechay-bukid', 'tomatoes-bukid', 'chicken-breast-marikina-cold', 'cooking-oil-sarsa', 'jasmine-rice-palay',
+  'holy-basil-bayan-harvest',
 ]);
 
 export function productPhoto(productId) {

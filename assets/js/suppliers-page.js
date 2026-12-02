@@ -3,7 +3,7 @@ import { categoriesById, productsById, suppliersById } from './catalog-records.j
 import { locationsById, metroManilaIds } from './locations.js';
 import { readInventory } from './market-state.js';
 import { getOffersBySupplier, getReachablePricingTiers } from './procurement.js';
-import { formatQuantity, initializeMarketplace, renderOffer, setMerchantLogo, setSupplierContact, supplierLink, supplierUrl, updateDistances } from './marketplace-ui.js';
+import { formatQuantity, initializeMarketplace, renderOffer, setMerchantLogo, setSupplierContact, supplierLink, supplierUrl, updateDistances } from './marketplace-ui.js?v=21';
 import { availableProductCount, deliversTo, findSuppliers, purchasingPolicies } from './supplier-directory.js';
 
 const byId = id => document.getElementById(id);

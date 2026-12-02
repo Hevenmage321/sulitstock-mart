@@ -1,3 +1,4 @@
+import { useForCosting } from './recipe-shopping.js?v=20.2';
 import { applyInventory, readInventory } from './market-state.js';
 import { getFulfillmentOptions, pickFulfillment, shipmentDetails } from './delivery.js';
 import { categoriesById, offersById, productsById, suppliersById } from './catalog-records.js';
@@ -8,7 +9,7 @@ import {
 import {
   describeStock, formatPrice, formatQuantity, initializeMarketplace, offerUrl, quantityError, renderOffer,
   setMerchantLogo, setSupplierContact, showProductImage, supplierLink, supplierUrl, updateDistances, wholesaleRange,
-} from './marketplace-ui.js';
+} from './marketplace-ui.js?v=21';
 
 const byId = id => document.getElementById(id);
 const setText = (id, text) => { byId(id).textContent = text; };
@@ -211,6 +212,7 @@ function initializeOffer(offerRecord) {
   const minus = byId('quantity-minus');
   const plus = byId('quantity-plus');
   const add = byId('purchase-add');
+  const costing = byId('use-for-costing');
   const quotation = document.querySelector('[data-demo="quotation"]');
   const errorMessage = byId('quantity-error');
   const moqPrice = offerRecord.priceTiers[0].unitPriceCentavos;
@@ -244,6 +246,7 @@ function initializeOffer(offerRecord) {
     errorMessage.hidden = valid;
     errorMessage.textContent = valid ? '' : quantityError(offerRecord, unit, error);
     add.disabled = !valid;
+    costing.disabled = !valid;
     const lower = offsetQuantity(value, -increment);
     const higher = offsetQuantity(value, increment);
     minus.disabled = !valid || validateQuantity(offerRecord, lower) !== null;
@@ -272,6 +275,13 @@ function initializeOffer(offerRecord) {
   }
   // Recheck the current editable value before the shared demo handler opens.
   add.addEventListener('click', updatePurchase);
+  costing.hidden = !product.ingredientMeasure;
+  costing.addEventListener('click', () => {
+    const current = quantity.valueAsNumber;
+    if (validateQuantity(offerRecord, current) === null && !useForCosting(offerRecord, product, current)) {
+      byId('costing-status').textContent = 'The recipe draft could not be saved. Browser data was preserved.';
+    }
+  });
   updatePurchase();
   updateDistances(getBuyerLocation());
   byId('product-content').hidden = false;
@@ -279,3 +289,4 @@ function initializeOffer(offerRecord) {
 
 if (offer) initializeOffer(offer);
 else byId('missing-offer').hidden = false;
+
