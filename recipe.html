@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en-PH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Estimate ingredient and portion costs using current supplier offers.">
+  <title>Recipe Costing Studio | SulitStock Mart</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/main.css?v=21">
+  <link rel="stylesheet" href="assets/css/messaging.css">
+  <link rel="stylesheet" href="assets/css/cart.css">
+  <link rel="stylesheet" href="assets/css/recipe.css?v=20.2">
+  <script type="module" src="assets/js/recipe-page.js?v=21"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <p class="announcement">Philippine wholesale food procurement <span>·</span> Marketplace demo</p>
+    <div class="wrap masthead">
+      <button class="menu-toggle icon-button" id="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu">☰</button>
+      <a class="logo" href="index.html"><img src="assets/images/brand/logo.svg" alt="SulitStock Mart" width="270" height="60"></a>
+      <form class="search" role="search" action="products.html" method="get" id="marketplace-search">
+        <label class="sr-only" for="search">Search products and suppliers</label>
+        <input id="search" name="q" type="search" maxlength="160" placeholder="Search ingredients or suppliers">
+        <button class="button primary" type="submit">Search</button>
+      </form>
+      <div class="location">
+        <label for="buyer-location">Buyer location</label>
+        <select id="buyer-location"></select>
+      </div>
+      <a class="cart" href="cart.html" aria-label="Cart, 0 supplier offers">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 3h3l3 12h11l3-9H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+        <span>Cart</span><span class="cart-count">0</span>
+      </a>
+    </div>
+    <nav id="navigation" class="site-nav" aria-label="Main navigation">
+      <div class="wrap nav-links">
+        <details id="category-menu">
+          <summary>All Categories</summary>
+          <div class="category-menu" id="category-menu-items"></div>
+        </details>
+        <a href="products.html">All Products</a>
+        <a href="suppliers.html">Suppliers</a>
+        <a href="index.html#bulk-deals">Bulk Deals</a>
+        <a href="index.html#how-it-works">How It Works</a>
+        <a href="orders.html">My Orders</a>
+        <a href="recipe.html" aria-current="page">Recipe Costing Studio</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="wrap cart-page recipe-page" tabindex="-1">
+    <nav class="cart-breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li aria-current="page">Recipe Costing Studio</li></ol></nav>
+    <header class="recipe-heading">
+      <h1>Recipe Costing Studio</h1>
+    </header>
+    <div class="recipe-tabs" role="tablist" aria-label="Recipe studio views">
+      <button class="button cart-outline" type="button" id="calculator-tab" role="tab" aria-selected="true" aria-controls="calculator-panel">Recipe Calculator</button>
+      <button class="button cart-outline" type="button" id="library-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="library-panel">My Recipes</button>
+    </div>
+    <p id="recipe-status" role="status" class="cart-muted"></p>
+    <div id="calculator-panel" role="tabpanel" aria-labelledby="calculator-tab">
+    <div class="recipe-toolbar">
+      <button type="button" class="button primary" id="save-recipe">Save Recipe</button>
+      <button type="button" class="button cart-outline" id="save-new-recipe" hidden>Save as New Recipe</button>
+      <button type="button" class="button cart-outline" id="new-recipe">New Recipe</button>
+      <button type="button" class="button cart-outline" id="sample-recipe">Load Sample Recipe</button>
+      <a class="recipe-profit-link" href="#menu-pricing-title">View cost &amp; profit</a>
+    </div>
+    <section class="cart-panel recipe-meta" aria-label="Recipe setup">
+      <label>Recipe name <input id="recipe-name" maxlength="100" placeholder="e.g. Pad Kra Pao"></label>
+      <label>Servings per Batch <input type="number" min="1" step="1" id="recipe-servings"></label>
+    </section>
+    <section class="cart-panel recipe-sheet" aria-labelledby="recipe-ingredients">
+      <header><h2 id="recipe-ingredients">Ingredients</h2><button type="button" class="button primary" id="recipe-add">Add ingredient</button></header>
+      <div id="recipe-lines"></div>
+    </section>
+    <section class="cart-panel recipe-menu" aria-labelledby="menu-pricing-title">
+      <h2 id="menu-pricing-title" tabindex="-1">Recipe Cost &amp; Profit Calculator</h2>
+      <div class="recipe-menu-fields">
+        <label>Packaging cost per serving (₱, optional) <input id="menu-packaging" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label>Additional cost per serving (₱, optional) <input id="menu-additional" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label>Selling price per serving (₱) <input id="menu-selling" type="number" min="0" step="any" inputmode="decimal"></label>
+      </div>
+      <dl class="recipe-menu-results" aria-live="polite">
+        <div><dt>Cost per batch</dt><dd id="menu-batchCost">—</dd></div>
+        <div><dt>Cost per serving</dt><dd id="menu-portion">—</dd></div>
+        <div><dt>Cost percentage</dt><dd id="menu-costPercent">—</dd></div>
+        <div><dt>Profit margin</dt><dd id="menu-margin">—</dd></div>
+        <div class="recipe-profit-result"><dt>Estimated profit per serving</dt><dd id="menu-profit">—</dd></div>
+      </dl>
+      <p id="menu-note" class="recipe-issue" role="status"></p>
+      <p class="cart-muted">Estimated profit accounts only for the costs entered. Net business profit also includes other business expenses.</p>
+    </section>
+    </div>
+    <section class="cart-panel recipe-library" id="library-panel" role="tabpanel" aria-labelledby="library-tab" hidden>
+      <header class="recipe-heading"><h2 id="library-title">My Recipes</h2><button type="button" class="button primary" id="library-new">New Recipe</button></header>
+      <div class="recipe-library-filters">
+        <label>Search by recipe name <input id="recipe-search" type="search"></label>
+        <label>Sort recipes <select id="recipe-sort">
+          <option value="updated">Last updated</option>
+          <option value="name">Name</option>
+          <option value="portion">Cost per serving</option>
+        </select></label>
+      </div>
+      <div id="saved-recipes"></div>
+    </section>
+    <noscript><p>Enable JavaScript to use the costing worksheet.</p></noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div><img src="assets/images/brand/logo.svg" alt="SulitStock Mart" width="270" height="60"><p>Wholesale food sourcing for Philippine kitchens.</p></div>
+      <nav aria-label="Footer navigation"><a href="products.html">All Products</a><a href="suppliers.html">Suppliers</a><a href="index.html#bulk-deals">Bulk Deals</a><a href="index.html#how-it-works">How It Works</a></nav>
+    </div>
+  </footer>
+
+</body>
+</html>

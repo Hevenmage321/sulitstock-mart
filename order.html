@@ -7,11 +7,11 @@
   <title>Order Details | SulitStock Mart</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
   <link rel="stylesheet" href="assets/css/tokens.css">
-  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/main.css?v=21">
   <link rel="stylesheet" href="assets/css/messaging.css">
   <link rel="stylesheet" href="assets/css/cart.css">
   <link rel="stylesheet" href="assets/css/orders.css">
-  <script type="module" src="assets/js/orders-page.js"></script>
+  <script type="module" src="assets/js/orders-start.js?v=21"></script>
 </head>
 <body data-order-view="details">
   <a class="skip" href="#main">Skip to content</a>
@@ -45,6 +45,7 @@
         <a href="index.html#bulk-deals">Bulk Deals</a>
         <a href="index.html#how-it-works">How It Works</a>
         <a href="orders.html">My Orders</a>
+        <a href="recipe.html">Recipe Costing Studio</a>
       </div>
     </nav>
   </header>
@@ -58,6 +59,7 @@
       <p id="order-subtitle" class="cart-muted"></p>
     </header>
     <p id="order-notice" class="cart-warning" role="status" hidden></p>
+    <p id="orders-startup-status" class="cart-muted" role="status">Loading saved orders…</p>
     <div id="order-content"></div>
     <noscript><p class="no-script">Enable JavaScript to view demo orders.</p></noscript>
   </main>

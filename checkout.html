@@ -7,11 +7,12 @@
   <title>Checkout | SulitStock Mart</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
   <link rel="stylesheet" href="assets/css/tokens.css">
-  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/main.css?v=21">
   <link rel="stylesheet" href="assets/css/messaging.css">
   <link rel="stylesheet" href="assets/css/cart.css">
   <link rel="stylesheet" href="assets/css/checkout.css">
-  <script type="module" src="assets/js/checkout-page.js"></script>
+  <link rel="stylesheet" href="assets/css/recurring.css">
+  <script type="module" src="assets/js/checkout-page.js?v=21"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -45,6 +46,7 @@
         <a href="index.html#bulk-deals">Bulk Deals</a>
         <a href="index.html#how-it-works">How It Works</a>
         <a href="orders.html">My Orders</a>
+        <a href="recipe.html">Recipe Costing Studio</a>
       </div>
     </nav>
   </header>
@@ -87,6 +89,17 @@
             <label class="buyer-full checkout-invoice"><input type="checkbox" name="invoice"> Request sales invoice</label>
           </div>
         </section>
+
+        <fieldset class="cart-panel payment-panel purchase-schedule" id="purchase-schedule">
+          <legend>Purchase Schedule</legend>
+          <label><input type="radio" name="purchaseMode" value="once" checked> One-time purchase</label>
+          <label><input type="radio" name="purchaseMode" value="repeat" data-repeat> Repeat purchase</label>
+          <div data-schedules hidden>
+            <p class="cart-muted">Today's order is placed once. Future purchases require your confirmation in My Orders.</p>
+            <div data-schedule-list></div>
+            <button type="button" class="button cart-outline" data-add-schedule>Add another schedule</button>
+          </div>
+        </fieldset>
 
         <fieldset class="cart-panel payment-panel">
           <legend>Payment Method</legend>

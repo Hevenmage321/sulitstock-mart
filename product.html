@@ -7,10 +7,10 @@
   <title>Product Offer | SulitStock Mart</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
   <link rel="stylesheet" href="assets/css/tokens.css">
-  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/main.css?v=21">
   <link rel="stylesheet" href="assets/css/messaging.css">
   <link rel="stylesheet" href="assets/css/product.css">
-  <script type="module" src="assets/js/product-page.js"></script>
+  <script type="module" src="assets/js/product-page.js?v=21"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -44,6 +44,7 @@
         <a href="index.html#bulk-deals">Bulk Deals</a>
         <a href="index.html#how-it-works">How It Works</a>
         <a href="orders.html">My Orders</a>
+        <a href="recipe.html">Recipe Costing Studio</a>
       </div>
     </nav>
   </header>
@@ -135,8 +136,10 @@
           <p class="product-muted pricing-note">Savings compare the same quantity at the minimum-order unit price. Buying more can lower the unit price and still increase the order total.</p>
           <div class="purchase-actions">
             <button class="button primary" id="purchase-add" type="button" data-add-offer="" disabled>Add to Cart</button>
+            <button class="button product-outline" id="use-for-costing" type="button" disabled hidden aria-describedby="costing-status">Use for Costing</button>
             <button class="button product-outline" id="supplier-contact" type="button" data-demo="contact">Contact Supplier</button>
           </div>
+          <p id="costing-status" role="status"></p>
           <button class="text-button bulk-quotation" type="button" data-demo="quotation">Request Bulk Quotation</button>
           <p class="product-muted">Demo actions only. Inventory is illustrative.</p>
         </section>
